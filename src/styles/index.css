@@ -2,9 +2,380 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  background: #061a14;
+  -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+/* Phone-first: use the dynamic viewport so browser chrome never clips the page. */
+.stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.ambient {
+  background: radial-gradient(ellipse at center, rgba(63, 155, 109, 0.22) 0%, rgba(6, 26, 20, 0) 70%);
+}
+
+/* Snow ----------------------------------------------------------------- */
+.snowflake {
+  position: absolute;
+  top: -6vh;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0;
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.55);
+  animation: snowfall var(--fall-duration) linear var(--fall-delay) infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--flake-opacity);
+  }
+  88% {
+    opacity: var(--flake-opacity);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.star {
+  animation: twinkle 3.5s ease-in-out infinite;
+}
+
+/* Envelope ------------------------------------------------------------- */
+.envelope-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(80vw, 21rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.envelope-button:disabled {
+  cursor: default;
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.55 / 1;
+  perspective: 900px;
+  filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.4));
+  animation: envelope-float 4.5s ease-in-out infinite;
+}
+
+.envelope__body,
+.envelope__paper,
+.envelope__pocket,
+.envelope__flap {
+  position: absolute;
+  display: block;
+}
+
+.envelope__body {
+  inset: 0;
+  z-index: 0;
+  border-radius: 0.9rem;
+  background: linear-gradient(155deg, #f7ddb0, #e7bb7c 55%, #d7a163);
+  box-shadow: inset 0 -18px 28px rgba(120, 70, 20, 0.16);
+}
+
+.envelope__paper {
+  left: 8%;
+  right: 8%;
+  top: 7%;
+  height: 76%;
+  z-index: 1;
+  border-radius: 0.45rem;
+  background: #fffaf0;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+  transform: translateY(8%);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.envelope__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 22% 12% 0;
+}
+
+.envelope__lines span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: #d9cbb5;
+}
+
+.envelope__lines span:nth-child(2) {
+  width: 80%;
+}
+
+.envelope__lines span:nth-child(3) {
+  width: 60%;
+}
+
+.envelope__pocket {
+  inset: 0;
+  z-index: 2;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #efc98f, #dda968);
+  clip-path: polygon(0 36%, 50% 70%, 100% 36%, 100% 100%, 0 100%);
+}
+
+.envelope__flap {
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 58%;
+  background: linear-gradient(180deg, #f9e5c0, #e9bd80);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+.envelope__seal {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, #e8635f, #b52225);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.3), inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.envelope[data-open='true'] .envelope__flap {
+  transform: rotateX(180deg);
+}
+
+.envelope[data-open='true'] .envelope__paper {
+  transform: translateY(-46%);
+}
+
+.envelope[data-open='true'] .envelope__seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+}
+
+.envelope-hint {
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 229, 0.65);
+  animation: hint-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes envelope-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Letter --------------------------------------------------------------- */
+.letter-card {
+  animation: letter-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Grinch takeover ------------------------------------------------------ */
+.grinch-takeover {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #1d6b46 0%, #061a14 78%);
+  animation: takeover-in 0.2s ease-out both;
+}
+
+.grinch-takeover__scene {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.grinch-takeover__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45));
+  animation: grinch-reveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.grinch-takeover__back {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  margin-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.85rem 2.5rem;
+  border: 1px solid rgba(255, 246, 229, 0.45);
+  border-radius: 9999px;
+  background: rgba(18, 78, 57, 0.85);
+  color: #fff6e5;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  animation: back-button-in 0.5s ease-out 1.6s both;
+}
+
+.grinch-takeover__back:active {
+  transform: scale(0.96);
+  background: rgba(63, 155, 109, 0.9);
+}
+
+.snowflake--near {
+  filter: blur(0.6px);
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.85);
+}
+
+.blizzard {
+  z-index: 2;
+  animation: blizzard-in 0.45s ease-out both;
+}
+
+@keyframes takeover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes grinch-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes blizzard-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes back-button-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope,
+  .envelope-hint,
+  .snowflake,
+  .star,
+  .letter-card,
+  .grinch-takeover,
+  .grinch-takeover__image,
+  .grinch-takeover__back,
+  .blizzard {
+    animation: none;
+  }
+
+  .envelope__flap,
+  .envelope__paper,
+  .envelope__seal {
+    transition-duration: 0.01ms;
+  }
 }
